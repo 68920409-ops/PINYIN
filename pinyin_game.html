@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เกมฝึกออกเสียงพยัญชนะจีน</title>
+
+<style>
+body{
+    font-family: 'Sarabun', sans-serif;
+    background: linear-gradient(135deg,#FFE082,#FFCC80);
+    text-align:center;
+    padding:20px;
+}
+
+.container{
+    max-width:700px;
+    margin:auto;
+    background:white;
+    border-radius:20px;
+    padding:30px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+h1{
+    color:#ff5722;
+}
+
+.card{
+    background:#FFF8E1;
+    padding:20px;
+    border-radius:15px;
+    margin:20px 0;
+}
+
+.big{
+    font-size:60px;
+    font-weight:bold;
+    color:#e65100;
+}
+
+button{
+    padding:12px 25px;
+    margin:10px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:18px;
+}
+
+.record{
+    background:#f44336;
+    color:white;
+}
+
+.next{
+    background:#4CAF50;
+    color:white;
+}
+
+.result{
+    font-size:24px;
+    margin-top:15px;
+    font-weight:bold;
+}
+
+.score{
+    font-size:22px;
+    color:#2196F3;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🐼 เกมฝึกออกเสียงพยัญชนะจีน</h1>
+
+<div class="score">
+คะแนน: <span id="score">0</span>
+</div>
+
+<div class="card">
+
+<div id="letter" class="big">b</div>
+
+<h2 id="target">ปัว</h2>
+
+<p>🎤 กดอัดเสียงแล้วพูดคำที่กำหนด</p>
+
+<button class="record" onclick="startRecognition()">
+🎙️ เริ่มอัดเสียง
+</button>
+
+<button class="next" onclick="nextQuestion()">
+➡️ ข้อต่อไป
+</button>
+
+<div class="result" id="result"></div>
+
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+    {letter:"b", answer:"ปัว"},
+    {letter:"p", answer:"พัว"},
+    {letter:"m", answer:"มัว"},
+    {letter:"f", answer:"ฟัว"},
+    {letter:"d", answer:"เตอ"},
+    {letter:"t", answer:"เทอ"},
+    {letter:"n", answer:"เนอ"},
+    {letter:"l", answer:"เลอ"}
+];
+
+let current = 0;
+let score = 0;
+
+function showQuestion(){
+    document.getElementById("letter").innerHTML =
+        questions[current].letter;
+
+    document.getElementById("target").innerHTML =
+        questions[current].answer;
+
+    document.getElementById("result").innerHTML = "";
+}
+
+showQuestion();
+
+function nextQuestion(){
+
+    current++;
+
+    if(current >= questions.length){
+
+        document.querySelector(".card").innerHTML =
+        `<h2>🎉 จบเกมแล้ว</h2>
+         <h1>คะแนน ${score}/${questions.length}</h1>
+         <p>ยอดเยี่ยมมาก!</p>`;
+
+        return;
+    }
+
+    showQuestion();
+}
+
+function startRecognition(){
+
+if (!('webkitSpeechRecognition' in window)) {
+    alert("เบราว์เซอร์ไม่รองรับการรู้จำเสียง");
+    return;
+}
+
+const recognition = new webkitSpeechRecognition();
+
+recognition.lang = 'th-TH';
+recognition.start();
+
+document.getElementById("result").innerHTML =
+"🎧 กำลังฟัง...";
+
+recognition.onresult = function(event){
+
+let speech =
+event.results[0][0].transcript.trim();
+
+let correct =
+questions[current].answer;
+
+if(speech.includes(correct)){
+
+    score++;
+
+    document.getElementById("score").innerHTML =
+    score;
+
+    document.getElementById("result").innerHTML =
+    "✅ ถูกต้อง : " + speech;
+
+}else{
+
+    document.getElementById("result").innerHTML =
+    "❌ คุณพูดว่า : " + speech +
+    "<br>คำตอบที่ถูกต้องคือ : " + correct;
+}
+
+};
+
+recognition.onerror = function(){
+
+document.getElementById("result").innerHTML =
+"⚠️ กรุณาลองใหม่อีกครั้ง";
+
+};
+
+}
+
+</script>
+
+</body>
+</html>
